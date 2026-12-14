@@ -1,25 +1,23 @@
 class Solution {
     public int countPyramids(int[][] grid) {
-        int[][] flipped = grid.clone();
-        Collections.reverse(Arrays.asList(flipped));
-        return count(grid) + count(flipped);
-    }
-
-    private int count(int[][] G) {
-        int n = G[0].length, ans = 0;
-        int[] prv = new int[n], cur = new int[n];
-        for (int[] row : G) {
-            cur[0] = row[0];
-            cur[n - 1] = row[n - 1];
-            for (int c = 1; c < n - 1; c++) {
-                int above = Math.min(prv[c], Math.min(prv[c - 1], prv[c + 1]));
-                cur[c] = row[c] * (above + 1);
-                ans += row[c] * above;
-            }
-            int[] tmp = prv;
-            prv = cur;
-            cur = tmp;
+        int m = grid.length, n = grid[0].length;
+        int[][] rev = new int[m][n];
+        for (int i = 0; i < m; ++i) {
+            for (int j = 0; j < n; ++j) rev[m - i - 1][j] = grid[i][j];
         }
-        return ans;
+        return cal(grid) + cal(rev);
+    }
+    private int cal(int[][] grid) {
+        int m = grid.length, n = grid[0].length, res = 0;
+        for (int i = 1; i < m; ++i) {
+            for (int j = 0, cnt = 0; j < n; ++j) {
+                if (0 != grid[i][j]) cnt++;
+                else cnt = 0;
+                if (0 == cnt || 0 == j) continue;
+                grid[i][j] = Math.min(grid[i - 1][j - 1] + 1, (cnt + 1) >> 1);
+                res += grid[i][j] - 1;
+            }
+        }
+        return res;
     }
 }
